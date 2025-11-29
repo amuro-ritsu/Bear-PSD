@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PSD Exporter">
+    <meta name="description" content="PSDファイルのレイヤーを書き出すツール by Ambrose Starlit">
+    <meta name="theme-color" content="#6B4E3D">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    
+    <title>PSD Layer Exporter</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <div class="header-title">
+                <img src="user-icon.png" alt="Ambrose Icon" class="header-icon">
+                <div class="header-text">
+                    <h1>PSD Layer Exporter</h1>
+                    <p class="subtitle">by Ambrose Starlit</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div class="main-content">
+            <!-- ファイル選択 -->
+            <div class="file-select-area">
+                <input type="file" id="psdFileInput" accept=".psd,image/vnd.adobe.photoshop,application/octet-stream" style="display: none;">
+                <button class="file-select-btn" id="fileSelectBtn">
+                    <span class="icon">📁</span>
+                    <span>PSDファイルを選択</span>
+                </button>
+                <div id="fileNameDisplay" class="file-name-display"></div>
+            </div>
+
+            <!-- 使い方セクション -->
+            <div class="help-section">
+                <button class="help-toggle" id="helpToggle">
+                    <span class="icon">❓</span>
+                    <span>使い方を表示</span>
+                </button>
+                <div class="help-content" id="helpContent" style="display: none;">
+                    <h3>📱 ホーム画面にアイコンを追加</h3>
+                    <div class="help-item">
+                        <h4>iPhone (Safari)</h4>
+                        <ol>
+                            <li>画面下部の<strong>共有ボタン</strong>（□に↑）をタップ</li>
+                            <li>「<strong>ホーム画面に追加</strong>」を選択</li>
+                            <li>「追加」をタップして完了！</li>
+                        </ol>
+                    </div>
+                    <div class="help-item">
+                        <h4>iPhone (Chrome)</h4>
+                        <ol>
+                            <li>画面下部の<strong>共有ボタン</strong>をタップ</li>
+                            <li>「<strong>ホーム画面に追加</strong>」を選択</li>
+                            <li>「追加」をタップして完了！</li>
+                        </ol>
+                    </div>
+                    <div class="help-item">
+                        <h4>Android (Chrome)</h4>
+                        <ol>
+                            <li>画面右上の<strong>メニュー</strong>（︙）をタップ</li>
+                            <li>「<strong>ホーム画面に追加</strong>」を選択</li>
+                            <li>「追加」をタップして完了！</li>
+                        </ol>
+                    </div>
+
+                    <h3>🎨 使い方</h3>
+                    <div class="help-item">
+                        <h4>1. PSDファイルを選択</h4>
+                        <p>「PSDファイルを選択」ボタンをタップして、書き出したいPSDファイルを選びます。</p>
+                    </div>
+                    <div class="help-item">
+                        <h4>2. レイヤーを選択</h4>
+                        <p>書き出したいレイヤーにチェックを入れます。プレビューで確認できます。</p>
+                        <ul>
+                            <li><strong>すべて選択</strong>：全レイヤーを一括選択</li>
+                            <li><strong>選択解除</strong>：すべての選択を解除</li>
+                        </ul>
+                    </div>
+                    <div class="help-item">
+                        <h4>3. 書き出しモードを選択</h4>
+                        <ul>
+                            <li><strong>個別書き出し</strong>：各レイヤーを個別のPNG画像として書き出し（ZIPでダウンロード）</li>
+                            <li><strong>統合書き出し</strong>：選択したレイヤーを1枚の画像に統合して書き出し</li>
+                        </ul>
+                    </div>
+                    <div class="help-item">
+                        <h4>4. 書き出し開始</h4>
+                        <p>「書き出し開始」ボタンをタップすると、自動的にダウンロードが始まります。完了すると音が鳴ります🔔</p>
+                    </div>
+
+                    <h3>💡 便利な機能</h3>
+                    <div class="help-item">
+                        <ul>
+                            <li><strong>プレビュー表示</strong>：選択中のレイヤーをリアルタイムでプレビュー</li>
+                            <li><strong>レイヤー一覧テキスト保存</strong>：レイヤー構造をテキストファイルで保存</li>
+                            <li><strong>階層構造対応</strong>：フォルダとレイヤーを正しく認識</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- レイヤーリストとプレビューエリア -->
+            <div id="layerListArea" class="layer-list-area" style="display: none;">
+                <div class="section-header">
+                    <h2>レイヤー一覧</h2>
+                    <div class="header-buttons">
+                        <button id="selectAllBtn" class="btn-small">すべて選択</button>
+                        <button id="deselectAllBtn" class="btn-small">選択解除</button>
+                    </div>
+                </div>
+                
+                <!-- プレビューエリア -->
+                <div id="previewArea" class="preview-area-top">
+                    <div class="preview-header">プレビュー</div>
+                    <div class="preview-container">
+                        <canvas id="previewCanvas"></canvas>
+                        <div id="previewInfo" class="preview-info"></div>
+                        <div id="previewPlaceholder" class="preview-placeholder">
+                            レイヤーを選択するとプレビューが表示されます
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- レイヤーリスト -->
+                <div id="layerList" class="layer-list"></div>
+            </div>
+
+            <!-- 書き出しエリア -->
+            <div id="exportArea" class="export-area" style="display: none;">
+                <div class="export-mode">
+                    <label class="radio-label">
+                        <input type="radio" name="exportMode" value="individual" checked>
+                        <span>個別書き出し（各レイヤーを個別ファイルに）</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="exportMode" value="merged">
+                        <span>統合書き出し（選択レイヤーを1枚に統合）</span>
+                    </label>
+                </div>
+                <div class="export-buttons">
+                    <button id="exportBtn" class="btn-primary" disabled>
+                        <span class="icon">✨</span>
+                        <span>書き出し開始</span>
+                    </button>
+                    <button id="exportListBtn" class="btn-secondary">
+                        <span class="icon">📄</span>
+                        <span>レイヤー一覧テキスト保存</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- プログレス表示 -->
+            <div id="progressArea" class="progress-area" style="display: none;">
+                <div class="progress-bar-container">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+                <div id="progressText" class="progress-text"></div>
+            </div>
+        </div>
+
+        <!-- フッター -->
+        <div class="footer">
+            <p>© 2025 Ambrose Starlit</p>
+        </div>
+    </div>
+
+    <!-- 完了サウンド -->
+    <audio id="completeSound" preload="auto">
+        <source src="complete.wav" type="audio/wav">
+    </audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/ag-psd@14.3.4/dist/bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2/dist/FileSaver.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
